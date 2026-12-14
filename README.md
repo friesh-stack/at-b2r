@@ -1,2 +1,2 @@
-# at-b2r
-Gästeportal at-b2r.at
+# literatur-news
+Literatur New aus allen Ländern
