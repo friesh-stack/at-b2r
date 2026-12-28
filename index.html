@@ -145,7 +145,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto}
       <div><h2 id="newsTitle">Heute aus Österreich</h2><p class="muted"><span data-i18n="news_p">Überschrift, Quelle und Link – den ganzen Artikel lesen Sie beim Original.</span></p></div>
       <label class="search"><span class="sr" hidden>Suchen</span><input id="q" type="search" placeholder="Autor, Preis, Verlag suchen …" data-i18n-ph="q_ph" aria-label="Meldungen durchsuchen"></label>
     </div>
-    <div class="grid" id="newsGrid"><a class="card" href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxPRGtGSmcwR1ZzYXdxalRPQU9Jc3NmNVp5WERHTzd3eVp0bEp3cWRPOTRPdzF2bDFtaGo2UW5ybzVxZkJFcWFlc2J6eGp6THZuNUtWMXVUSzdHeHpqUEdyWEx1N3p6RzJaOVhQTXRaV09uT2tsa3ExWE9sVjFYMGV2ZS1vVkY4WmdTTU84eWlfZVBmS3d6UktMYy1vY0o1emlPSDhNSFYwbGM?oc=5" target="_blank" rel="noopener"><h3>„Gauckeltasche“: Ein Barockwort für die Zeit der Fake News</h3><div class="src">Berliner Zeitung</div></a></div>
+    <div class="grid" id="newsGrid"><a class="card" href="https://news.google.com/rss/articles/CBMiygFBVV95cUxPUEFmeWtZM3NNUFhUdFg4R190cUJobDB5T01EenlkRWtUUEtyTjdmRmVNaU1lVFRfUC14WUtIdzU5SkowdkZQbWk5LVRGdHU5NmloNVhSc3QzM3hHN1owSWYwLVNWRjF5OGNoN05yRGs2VVN0WjlxMVdSTWt5cmhLZzA0MW9nQjdTcXJzX0xndFVWWE1waHI2b3NJaUx6bk8tOHZpUThoUlZNMlByVEl4ZEJYTHhXVjg0MFhfWXUwMTNSS1hZZ2hUTmRB?oc=5" target="_blank" rel="noopener"><h3>HTV und der Verband der Literatur- und Kunstvereinigungen von Ho-Chi-Minh-Stadt haben einen gemeinsamen Plan für den Zeitraum 2026-2030 unterzeichnet.</h3><div class="src">Vietnam.vn</div></a></div>
     <div class="more"><button class="btn" id="moreBtn" hidden><span data-i18n="more">Weitere Meldungen zeigen</span></button></div>
     <p class="note" id="newsNote"></p>
   </div>
@@ -787,12 +787,14 @@ let ONL=null;async function renderOnline(){const box=$("#online");if(!box)return
 function renderAll(){siteBrand();renderOnline();if(typeof renderTermine==="function")renderTermine();if(typeof renderCafes==="function"&&CAFE.orte.length)renderCafes();renderStats();landBar();renderNews();renderWorld();renderRegion();renderGallery();renderWerke();renderBest()}
 (async()=>{
   I18N=await loadJson("i18n.json",{});
+  // Übersetzungen fehlen (Funkloch, Seite wurde gerade aktualisiert): bis zu zweimal neu laden, am Cache vorbei
+  let nach=false;for(let v=1;v<=2&&!(I18N&&I18N.de&&I18N.de.te_all_l);v++){nach=true;await new Promise(r=>setTimeout(r,700*v));I18N=await loadJson("i18n.json?v="+Date.now(),{})}
   const saved=store.get("lang",null),nav=(navigator.language||"de").slice(0,2).toLowerCase(),nav2=nav==="nb"||nav==="nn"?"no":nav;
   const SITELANG=SITE.host.includes("/")?SITE.lang:(()=>{const m=location.hostname.toLowerCase().replace(/^www\./,"").match(/^([a-z-]*?)b2r\.([a-z]{2,3})$/),T={de:"de",at:"de",ch:["fr","it"].includes((navigator.language||"").slice(0,2))?(navigator.language||"").slice(0,2):"de",it:"it",fr:"fr",es:"es",dk:"da",se:"sv",no:"no"};return m&&({"se-":"sv","dk-":"da","at-":"de","no-":"no"}[m[1]]||T[m[2]])||"en"})();LANG=(()=>{try{return JSON.parse(localStorage.getItem("lz_sprache")||"null")}catch(e){return null}})()||SITELANG;
   if(SITE.land&&store.get("land",null)==null)land=SITE.land;
   else if(!saved&&store.get("land",null)==null&&LAND_OF[LANG])land=LAND_OF[LANG];
   siteBrand();
-  $("#langSel").value=LANG;applyLang();renderBest();
+  $("#langSel").value=LANG;applyLang();renderBest();if(nach)try{renderAll()}catch(e){}
   NEWS=await loadJson("news.json",FALLBACK);if(!Array.isArray(NEWS.meldungen))NEWS.meldungen=[];
   if(land!=="alle"&&!LANDS[land])land="alle";if(!REGIONS[region])region="ruegen";
   NEWS.meldungen.sort((a,b)=>new Date(b.datum)-new Date(a.datum));
